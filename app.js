@@ -71,10 +71,35 @@ const AuthenticateUser = async (request, response, next) => {
   }
 };
 app.post("/login/", AuthenticateUser, async (request, response) => {
-  let payload = { username: request.body.username };
-  let jwtToken = jwt.sign(payload, "MY_SECRET_TOKEN");
-  console.log(jwtToken);
-  response.send({ jwtToken: jwtToken });
+  try {
+    const { username } = request.body;
+
+    if (!username) {
+      return response.status(400).send({
+        error: "Username is required"
+      });
+    }
+
+    const payload = { username };
+
+    const jwtToken = jwt.sign(
+      payload,
+      process.env.JWT_SECRET,
+      { expiresIn: "1h" }
+    );
+
+    return response.status(200).send({
+      message: "Login successful",
+      jwtToken
+    });
+
+  } catch (error) {
+    console.error("Login error:", error.message);
+
+    return response.status(500).send({
+      error: "Internal server error"
+    });
+  }
 });
 const authenticateToken = (request, response, next) => {
   let jwtToken;
